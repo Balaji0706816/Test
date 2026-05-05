@@ -2,11 +2,24 @@
 
 export default function Home() {
   const handleCheckout = async () => {
-    const res = await fetch("/api/checkout", { method: "POST" });
-    const data = await res.json();
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+      });
 
-    if (data.url) window.location.href = data.url;
-    else alert("Something went wrong. Please try again.");
+      const data = await res.json();
+
+      console.log("Checkout response:", data); // 👈 IMPORTANT
+
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert(data.error || "No checkout URL returned");
+      }
+    } catch (error: any) {
+      console.error("Checkout error:", error);
+      alert(error.message || "Network error");
+    }
   };
 
   return (
@@ -87,7 +100,9 @@ export default function Home() {
             <div style={styles.cardTop}>
               <div>
                 <p style={styles.label}>Service Summary</p>
-                <h2 style={styles.cardTitle}>AI Automation Consultation</h2>
+                <h2 style={styles.cardTitle}>
+                  AI Automation Consultation
+                </h2>
               </div>
               <div style={styles.iconBox}>✦</div>
             </div>
@@ -245,26 +260,22 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 800,
     marginBottom: 24,
     border: "1px solid rgba(199,210,254,0.22)",
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18)",
   },
   title: {
     fontSize: 64,
     lineHeight: 1,
     letterSpacing: "-0.07em",
     margin: "0 0 24px",
-    maxWidth: 720,
   },
   subtitle: {
     fontSize: 18,
     lineHeight: 1.8,
     color: "#cbd5e1",
-    maxWidth: 610,
     marginBottom: 34,
   },
   features: {
     display: "grid",
     gap: 14,
-    maxWidth: 610,
   },
   feature: {
     display: "flex",
@@ -274,130 +285,75 @@ const styles: Record<string, React.CSSProperties> = {
     border: "1px solid rgba(255,255,255,0.12)",
     padding: "16px 18px",
     borderRadius: 18,
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)",
   },
   check: {
-    width: 24,
-    height: 24,
-    borderRadius: "50%",
-    background: "rgba(99,102,241,0.22)",
-    color: "#c7d2fe",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
     fontWeight: 900,
-    flexShrink: 0,
-    marginTop: 2,
   },
   metrics: {
     display: "grid",
     gridTemplateColumns: "repeat(3, 1fr)",
     gap: 14,
     marginTop: 24,
-    maxWidth: 610,
   },
-  cardWrap: {
-    position: "relative",
-  },
+  cardWrap: {},
   card: {
-    background: "rgba(255,255,255,0.98)",
+    background: "white",
     color: "#0f172a",
     borderRadius: 32,
     padding: 34,
-    boxShadow:
-      "0 34px 100px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.9)",
-    border: "1px solid rgba(255,255,255,0.6)",
   },
   cardTop: {
     display: "flex",
     justifyContent: "space-between",
-    gap: 20,
-    alignItems: "flex-start",
   },
   iconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 16,
-    background: "#eef2ff",
-    color: "#4f46e5",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: 22,
-    fontWeight: 900,
+    fontSize: 20,
   },
   label: {
-    margin: "0 0 8px",
-    color: "#64748b",
-    fontSize: 13,
-    fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.1em",
+    fontSize: 12,
   },
   cardTitle: {
-    margin: 0,
-    fontSize: 28,
-    lineHeight: 1.2,
-    letterSpacing: "-0.04em",
+    fontSize: 24,
   },
   cardDesc: {
-    margin: "18px 0 0",
-    color: "#64748b",
-    fontSize: 15,
-    lineHeight: 1.7,
+    marginTop: 10,
   },
   divider: {
     height: 1,
-    background: "#e2e8f0",
-    margin: "24px 0",
+    background: "#eee",
+    margin: "20px 0",
   },
   row: {
     display: "flex",
     justifyContent: "space-between",
-    gap: 20,
-    fontSize: 16,
-    marginBottom: 18,
   },
   rowMuted: {
     display: "flex",
     justifyContent: "space-between",
-    gap: 24,
     fontSize: 14,
-    color: "#64748b",
-    marginBottom: 14,
+    color: "#666",
   },
   totalRow: {
     display: "flex",
     justifyContent: "space-between",
-    gap: 20,
-    fontSize: 23,
-    marginBottom: 24,
+    fontSize: 20,
   },
   button: {
     width: "100%",
-    padding: "18px 22px",
+    padding: "18px",
     borderRadius: 18,
     border: "none",
-    background: "linear-gradient(135deg, #4f46e5, #7c3aed)",
+    background: "purple",
     color: "white",
-    fontSize: 16,
-    fontWeight: 850,
+    fontWeight: 800,
     cursor: "pointer",
-    boxShadow: "0 18px 42px rgba(79,70,229,0.38)",
   },
   note: {
-    textAlign: "center",
-    color: "#64748b",
-    fontSize: 13,
-    margin: "18px 0 0",
-    lineHeight: 1.5,
+    marginTop: 10,
+    fontSize: 12,
   },
   bottomTrust: {
-    marginTop: 18,
-    display: "flex",
-    justifyContent: "center",
-    gap: 10,
-    color: "#94a3b8",
-    fontSize: 13,
+    marginTop: 10,
+    textAlign: "center",
   },
 };
