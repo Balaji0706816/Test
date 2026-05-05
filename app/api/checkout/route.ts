@@ -1,10 +1,25 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+export const runtime = "nodejs";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+  maxNetworkRetries: 0,
+  timeout: 20000,
+});
 
 export async function POST() {
   try {
+    if (!process.env.STRIPE_SECRET_KEY) {
+      return NextResponse.json(
+        { error: "Missing STRIPE_SECRET_KEY in Vercel." },
+        { status: 500 }
+      );
+    }
+
+    const appUrl =
+      process.env.NEXT_PUBLIC_APP_URL || "https://test-roan-one-35.vercel.app";
+
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       payment_method_types: ["card"],
@@ -24,11 +39,10 @@ export async function POST() {
         },
       ],
 
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/success`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/cancel`,
+      success_url: `${appUrl}/success`,
+      cancel_url: `${appUrl}/cancel`,
 
       billing_address_collection: "required",
-
       customer_creation: "always",
 
       phone_number_collection: {
@@ -45,8 +59,14 @@ export async function POST() {
 
     return NextResponse.json({ url: session.url });
   } catch (error: any) {
+    console.error("STRIPE_CHECKOUT_ERROR:", error);
+
     return NextResponse.json(
-      { error: error.message || "Checkout failed" },
+      {
+        error:
+          error?.message ||
+          "Stripe checkout failed. Please check Vercel runtime logs.",
+      },
       { status: 500 }
     );
   }
